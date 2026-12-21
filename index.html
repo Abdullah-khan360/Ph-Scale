@@ -1,151 +1,628 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ph-Scale</title>
-    <style>
-        body{
-            background-color: #C0C0C0;
-            color:#E0E0E0
-        }
-        .main {
-            color:#64645A;
-    background-color: #E0E0E0;
-    padding: 20px;
-    margin: 20px auto;
-    width: 80%;
-}
-#A{
-    display: flex;
-    justify-content: baseline;
-    background-color: #ad3a25;
-}
-#B{
-    display: flex;
-    justify-content: baseline;
-    background-color: #e65e46;
-}
-#C{
-    display: flex;
-    justify-content: baseline;
-    background-color: #e17e6c;
-}
-#D{
-    display: flex;
-    justify-content: baseline;
-    background-color: #cb8e83;
-}
-#E{
-    display: flex;
-    justify-content: baseline;
-    background-color: #e7c4be;
-}
-#F{
-    display: flex;
-    justify-content: baseline;
-    background-color: #c1bb7f;
-}
-#G{
-    display: flex;
-    justify-content: baseline;
-    background-color: #cf8679;
-}
-    .nav, .pink {
-    display: flex;
-    flex-direction: column;
-}
-.nav p, .pink p {
-    flex: 1;
-}
-.nav{
-    display: flex;
-    justify-content: center;
-    background-color:#0095E2 ;
-}
-#a{
-    background: linear-gradient(to right, #81D4FA, #E1F5FE);
-}
-#b{
-    background: linear-gradient(to right, #81D4FA, #E1F5FE);
-}
-#Z{
-    display: flex;
-    justify-content: baseline;
-    background-color: #8979cf;
-}
-#X{
-    display: flex;
-    justify-content: baseline;
-    background-color: #7157e5;
-}
-#V{
-    display: flex;
-    justify-content: baseline;
-    background-color: #7459ec;
-}
-#B{
-    display: flex;
-    justify-content: baseline;
-    background-color: #6045da;
-}
-#N{
-    display: flex;
-    justify-content: baseline;
-    background-color: #4125c0;
-}
-#M{
-    display: flex;
-    justify-content: baseline;
-    background-color: #310fc6;
-}
-#P{
-    display: flex;
-    justify-content: baseline;
-    background-color: #371ea7;
-}
-#O{
-    display: flex;
-    justify-content: baseline;
-    background-color: #2906c6;
-}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>pH Scale — 3D</title>
+<style>
+    :root{
+        --seg: 36px;
+        --tube-w: 120px;
+        --rows: 15;
+        --ink: #eaf0f8;
+        --muted: #94a2b8;
+    }
 
-#neutral{
-    background-color: #00BB88;
-}
-.pink{
-    display: flex;
+    *{ box-sizing: border-box; }
 
-    background-color:#F69FC0 ;
-}
-    </style>
+    body{
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 48px 22px;
+        font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        color: var(--ink);
+        -webkit-user-select: none;
+        user-select: none;
+        background:
+            radial-gradient(1100px 620px at 50% -12%, #27384e 0%, transparent 62%),
+            radial-gradient(900px 520px at 88% 112%, #34243f 0%, transparent 60%),
+            linear-gradient(160deg, #0a0f15 0%, #121a24 46%, #080b0f 100%);
+        background-attachment: fixed;
+    }
+
+    .card{
+        width: min(640px, 100%);
+        padding: 30px 30px 38px;
+        border-radius: 26px;
+        background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.015));
+        border: 1px solid rgba(255,255,255,.12);
+        box-shadow:
+            0 50px 90px -34px rgba(0,0,0,.95),
+            inset 0 1px 0 rgba(255,255,255,.18);
+        backdrop-filter: blur(8px);
+    }
+
+    /* ---------- header ---------- */
+    header{
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid rgba(255,255,255,.09);
+    }
+
+    h1{
+        margin: 0;
+        font-size: clamp(25px, 4vw, 31px);
+        font-weight: 800;
+        letter-spacing: -.02em;
+        background: linear-gradient(92deg, #ff6b57 0%, #ffc24a 24%, #52d98a 48%, #43b7ff 72%, #b07cff 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        filter: drop-shadow(0 3px 10px rgba(0,0,0,.55));
+    }
+
+    .subtitle{
+        margin: 5px 0 0;
+        font-size: 11.5px;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
+
+    .readout{
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 9px 14px;
+        border-radius: 15px;
+        background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.025));
+        border: 1px solid rgba(255,255,255,.14);
+        box-shadow: 0 16px 26px -18px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.22);
+        transition: border-color .22s ease, box-shadow .22s ease, transform .22s ease;
+    }
+
+    .readout.is-live{
+        transform: translateY(-1px);
+        border-color: hsl(var(--h) 90% 66% / .45);
+        box-shadow:
+            0 0 26px -12px hsl(var(--h) 90% 60% / .9),
+            inset 0 1px 0 rgba(255,255,255,.26);
+    }
+
+    @keyframes pop{
+        0%{ transform: scale(1); }
+        45%{ transform: scale(1.16); }
+        100%{ transform: scale(1); }
+    }
+
+    .readout-value{
+        font-size: 27px;
+        font-weight: 800;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        transition: color .2s ease, text-shadow .2s ease;
+        display: inline-block;
+    }
+
+    .readout-value.is-pop{ animation: pop .34s cubic-bezier(.2,.9,.3,1.4); }
+
+    .readout-meta{
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        font-size: 10px;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
+
+    .readout-zone{ color: var(--ink); font-weight: 700; letter-spacing: .1em; }
+
+    /* ---------- scale layout ---------- */
+    .scale{
+        margin-top: 28px;
+        display: grid;
+        grid-template-columns: auto var(--tube-w) auto;
+        column-gap: 18px;
+        justify-content: center;
+        align-items: center;
+        perspective: 1200px;
+        perspective-origin: 55% 50%;
+    }
+
+    .labels{
+        display: grid;
+        grid-template-rows: repeat(var(--rows), var(--seg));
+        align-items: center;
+    }
+
+    .row{
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 9px;
+        height: var(--seg);
+        cursor: pointer;
+    }
+
+    .tick{
+        width: 15px;
+        height: 2px;
+        border-radius: 2px;
+        background: linear-gradient(90deg, rgba(255,255,255,.05), rgba(255,255,255,.42));
+        transition: width .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+
+    .chip{
+        display: inline-flex;
+        align-items: baseline;
+        gap: 7px;
+        padding: 4px 10px;
+        border-radius: 9px;
+        font-size: 12.5px;
+        font-variant-numeric: tabular-nums;
+        background: linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.03));
+        border: 1px solid rgba(255,255,255,.13);
+        box-shadow:
+            0 8px 14px -10px rgba(0,0,0,.95),
+            inset 0 1px 0 rgba(255,255,255,.24),
+            inset 0 -1px 0 rgba(0,0,0,.35);
+        transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+        white-space: nowrap;
+    }
+
+    .chip b{ font-weight: 700; letter-spacing: .02em; }
+    .chip span{ font-size: 9.5px; letter-spacing: .13em; text-transform: uppercase; color: var(--muted); }
+
+    .row.is-active .chip{
+        transform: translateX(-5px) scale(1.04);
+        border-color: hsl(var(--h) 90% 66% / .55);
+        box-shadow:
+            0 12px 20px -12px rgba(0,0,0,.95),
+            0 0 16px -8px hsl(var(--h) 90% 60% / .9),
+            inset 0 1px 0 rgba(255,255,255,.45);
+    }
+    .row.is-active .chip b{ color: hsl(var(--h) 92% 74%); text-shadow: 0 0 14px hsl(var(--h) 92% 62% / .85); }
+    .row.is-active .tick{
+        width: 30px;
+        background: linear-gradient(90deg, transparent, hsl(var(--h) 90% 68%));
+        box-shadow: 0 0 10px hsl(var(--h) 90% 65% / .8);
+    }
+
+    /* ---------- zone column ---------- */
+    .zones{
+        position: relative;
+        width: 60px;
+        align-self: stretch;
+    }
+
+    .zspot{
+        position: absolute;
+        left: 0;
+        right: 0;
+        display: grid;
+        place-items: center;
+    }
+
+    .z-alkaline{ top: 0; height: 46.67%; }
+    .z-neutral{ top: 46.67%; height: 6.66%; }
+    .z-acidic{ top: 53.33%; bottom: 0; }
+
+    .zlabel{
+        writing-mode: vertical-rl;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: .28em;
+        text-transform: uppercase;
+        color: var(--zc);
+        text-shadow: 0 0 14px color-mix(in srgb, var(--zc) 55%, transparent);
+    }
+
+    .z-neutral .zlabel{
+        writing-mode: horizontal-tb;
+        font-size: 7.5px;
+        letter-spacing: .1em;
+        color: hsl(150 70% 72%);
+    }
+
+    /* ---------- the 3D tube ---------- */
+    .tube-wrap{
+        position: relative;
+        height: calc(var(--seg) * var(--rows));
+        transform-style: preserve-3d;
+        transform: rotateX(3deg) rotateY(-16deg) rotateZ(-.6deg);
+        animation: float 9s ease-in-out infinite;
+        transition: transform .25s cubic-bezier(.2,.8,.3,1);
+        will-change: transform;
+    }
+
+    @keyframes float{
+        0%, 100%{ transform: rotateX(3deg) rotateY(-16deg) rotateZ(-.6deg) translateY(0); }
+        50%      { transform: rotateX(3deg) rotateY(-16deg) rotateZ(-.6deg) translateY(-7px); }
+    }
+
+    /* ambient glow behind the glass */
+    .tube-wrap::before{
+        content: "";
+        position: absolute;
+        inset: -18% -30%;
+        background: radial-gradient(50% 50% at 50% 50%, rgba(130,180,255,.22), transparent 72%);
+        filter: blur(26px);
+        z-index: -1;
+    }
+
+    .tube{
+        position: absolute;
+        inset: 0;
+        border-radius: 32px;
+        overflow: hidden;
+        background: #0b1118;
+        box-shadow:
+            0 0 0 1px rgba(255,255,255,.22),
+            /* sliced extrusion: gives the cylinder real thickness on its visible edge */
+            2px 0 0 -1px rgba(7,11,16,.95),
+            4px 0 0 -2px rgba(7,11,16,.95),
+            6px 0 0 -3px rgba(7,11,16,.95),
+            8px 0 0 -4px rgba(7,11,16,.95),
+            11px 0 0 -6px rgba(7,11,16,.95),
+            0 34px 46px -24px rgba(0,0,0,.95),
+            0 0 46px -6px rgba(96,164,255,.3);
+        transform: translateZ(0);
+    }
+
+    .liquid{
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-rows: repeat(var(--rows), 1fr);
+    }
+
+    .seg{
+        position: relative;
+        cursor: pointer;
+        background: linear-gradient(90deg,
+            hsl(var(--h) 84% calc(var(--l) - 22%)) 0%,
+            hsl(var(--h) 88% calc(var(--l) + 12%)) 17%,
+            hsl(var(--h) 92% calc(var(--l) + 23%)) 29%,
+            hsl(var(--h) 88% var(--l)) 55%,
+            hsl(var(--h) 84% calc(var(--l) - 13%)) 83%,
+            hsl(var(--h) 78% calc(var(--l) - 27%)) 100%);
+        transition: filter .22s ease, transform .22s ease, box-shadow .22s ease;
+        transform-origin: center;
+    }
+
+    /* thin liquid layer edge for depth */
+    .seg::before{
+        content: "";
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 1px;
+        background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.22) 30%, rgba(255,255,255,.1) 70%, rgba(255,255,255,0));
+    }
+
+    /* spotlight: everything except the hovered band recedes */
+    .liquid.is-hovering .seg:not(.is-active){
+        filter: brightness(.6) saturate(.7);
+    }
+
+    .seg.is-active{
+        filter: brightness(1.35) saturate(1.15);
+        transform: scaleX(1.06);
+        z-index: 3;
+        box-shadow:
+            0 0 22px -2px hsl(var(--h) 92% 62% / .95),
+            inset 0 0 14px rgba(255,255,255,.22);
+    }
+
+    /* glass: vertical gloss streaks + rim shading */
+    .glass{
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        border-radius: inherit;
+        background:
+            linear-gradient(90deg,
+                rgba(255,255,255,.5) 0%,
+                rgba(255,255,255,.14) 4%,
+                rgba(255,255,255,0) 12%,
+                rgba(255,255,255,0) 70%,
+                rgba(0,0,0,.2) 93%,
+                rgba(0,0,0,.36) 100%),
+            linear-gradient(90deg,
+                rgba(255,255,255,0) 16%,
+                rgba(255,255,255,.3) 24%,
+                rgba(255,255,255,.05) 32%,
+                rgba(255,255,255,0) 38%),
+            linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,0) 12%, rgba(0,0,0,.24));
+        box-shadow:
+            inset 0 0 26px rgba(0,0,0,.42),
+            inset 2px 0 5px rgba(255,255,255,.4),
+            inset -4px 0 10px rgba(0,0,0,.45),
+            inset 0 2px 2px rgba(255,255,255,.35);
+    }
+
+    /* inner wall of the glass, just inside the outer rim */
+    .glass::after{
+        content: "";
+        position: absolute;
+        inset: 6px;
+        border-radius: 26px;
+        border: 1px solid rgba(255,255,255,.2);
+        box-shadow: inset 0 0 16px rgba(0,0,0,.32), 0 0 0 1px rgba(0,0,0,.28);
+    }
+
+    /* open glass mouth at the top */
+    .rim{
+        position: absolute;
+        top: -6px;
+        left: -3px;
+        right: -3px;
+        height: 14px;
+        border-radius: 50%;
+        pointer-events: none;
+        background: radial-gradient(ellipse at 50% 30%,
+            rgba(255,255,255,.22) 0%,
+            rgba(255,255,255,.06) 45%,
+            rgba(255,255,255,0) 70%);
+        border: 1px solid rgba(255,255,255,.38);
+        box-shadow: 0 3px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.55);
+    }
+
+    /* contact shadow on the floor */
+    .floor{
+        position: absolute;
+        left: 50%;
+        bottom: -32px;
+        width: 150%;
+        height: 30px;
+        pointer-events: none;
+        transform: translateX(-50%) rotateX(72deg);
+        background: radial-gradient(closest-side, rgba(0,0,0,.75), rgba(0,0,0,0) 72%);
+        filter: blur(5px);
+    }
+
+    /* ---------- footer legend ---------- */
+    .legend{
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 9px;
+        margin-top: 44px;
+    }
+
+    .tag{
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        color: var(--muted);
+        background: rgba(255,255,255,.05);
+        border: 1px solid rgba(255,255,255,.1);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.14);
+    }
+
+    .dot{
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--c);
+        box-shadow: 0 0 10px var(--c), inset 0 1px 0 rgba(255,255,255,.6);
+    }
+
+    /* ---------- cursor tooltip ---------- */
+    .tip{
+        --h: 140;
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 60;
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        padding: 6px 11px;
+        border-radius: 10px;
+        font-size: 12px;
+        color: var(--ink);
+        background: rgba(9,13,19,.94);
+        border: 1px solid hsl(var(--h) 90% 66% / .5);
+        box-shadow:
+            0 12px 26px -12px rgba(0,0,0,.95),
+            0 0 14px -9px hsl(var(--h) 90% 60% / .8);
+        backdrop-filter: blur(6px);
+        pointer-events: none;
+        opacity: 0;
+        transform: translate(16px, -50%) scale(.94);
+        transition: opacity .16s ease, transform .16s ease;
+    }
+
+    .tip.is-on{ opacity: 1; transform: translate(16px, -50%) scale(1); }
+    .tip b{ font-size: 13px; color: hsl(var(--h) 92% 72%); }
+    .tip span{ font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+
+    @media (prefers-reduced-motion: reduce){
+        .tube-wrap{ animation: none; }
+        .seg, .chip, .tick{ transition: none; }
+    }
+
+    @media (max-width: 560px){
+        :root{ --seg: 30px; --tube-w: 92px; }
+        .card{ padding: 24px 18px 32px; border-radius: 20px; }
+        .chip span{ display: none; }
+        .zlabel{ letter-spacing: .12em; font-size: 8px; }
+    }
+</style>
 </head>
 <body>
-    <div class="main">
-        <H2>Ph-Scale</H2>
+    <main class="card">
+        <header>
+            <div>
+                <h1>pH Scale</h1>
+                <p class="subtitle">Acidity &amp; alkalinity</p>
+            </div>
+            <div class="readout">
+                <div class="readout-value" id="readoutValue" data-ph="7">7.0</div>
+                <div class="readout-meta">
+                    <span>pH level</span>
+                    <span class="readout-zone" id="readoutZone">Neutral</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="scale">
+            <div class="labels" id="labels"></div>
+
+            <div class="tube-wrap">
+                <div class="tube">
+                    <div class="liquid" id="liquid"></div>
+                    <div class="glass"></div>
+                </div>
+                <div class="rim"></div>
+                <div class="floor"></div>
+            </div>
+
+            <div class="zones">
+                <div class="zspot z-alkaline"><span class="zlabel" style="--zc:hsl(258 78% 76%)">Alkaline</span></div>
+                <div class="zspot z-neutral"><span class="zlabel">Neutral</span></div>
+                <div class="zspot z-acidic"><span class="zlabel" style="--zc:hsl(8 84% 72%)">Acidic</span></div>
+            </div>
         </div>
-        <div class="nav">
-            <p id="A">14.O VERY ALKALINE</p>
-            <p id="B">13.0</p>
-            <p id="C">12.0</p>
-            <p id="D">11.0</p>
-            <p id="E">10.0</p>
-            <p id="F">9.0</p>
-            <p id="G">8.0</p>
-            <p id="neutral">7.0 neutral</p>
+
+        <div class="legend">
+            <span class="tag"><i class="dot" style="--c:hsl(6 84% 52%)"></i>Acidic 0 - 6</span>
+            <span class="tag"><i class="dot" style="--c:hsl(135 74% 45%)"></i>Neutral 7</span>
+            <span class="tag"><i class="dot" style="--c:hsl(250 84% 58%)"></i>Alkaline 8 - 14</span>
         </div>
-        <div class="pink">
-            <p id="Z">6.0</p>
-            <p id="X">5.0</p>
-            <p id="V">4.0</p>
-            <p id="B">3.0</p>
-            <p id="N">2.0</p>
-            <p id="M">1.0</p>
-            <p id="P">1.0</p>
-            <p id="O">0.0 VERY ACIDIC</p>
-        </div>
-        
-    
-    
+    </main>
+
+    <div class="tip" id="tip" aria-hidden="true"></div>
+
+<script>
+    const MIN = 0, MAX = 14;
+    const zoneOf = p => (p < 7 ? "Acidic" : p === 7 ? "Neutral" : "Alkaline");
+    const hueOf = p => Math.round((p / MAX) * 270);
+    const LABELS = { 0: "very acidic", 7: "neutral", 14: "very alkaline" };
+
+    const liquidEl = document.getElementById("liquid");
+    const labelsEl = document.getElementById("labels");
+    const valueEl = document.getElementById("readoutValue");
+    const zoneEl = document.getElementById("readoutZone");
+    const readoutEl = document.querySelector(".readout");
+    const scaleEl = document.querySelector(".scale");
+    const tubeWrap = document.querySelector(".tube-wrap");
+    const tipEl = document.getElementById("tip");
+
+    const segments = new Map();
+    const rows = new Map();
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const setReadout = p => {
+        const changed = valueEl.dataset.ph !== String(p);
+        valueEl.dataset.ph = p;
+        valueEl.textContent = p.toFixed(1);
+        zoneEl.textContent = zoneOf(p);
+
+        const color = `hsl(${hueOf(p)} 88% 64%)`;
+        valueEl.style.color = color;
+        valueEl.style.textShadow = `0 0 22px ${color}`;
+        readoutEl.style.setProperty("--h", hueOf(p));
+
+        if (changed && !reduceMotion.matches) {
+            valueEl.classList.remove("is-pop");
+            void valueEl.offsetWidth;
+            valueEl.classList.add("is-pop");
+        }
+    };
+
+    const setActive = p => {
+        segments.forEach((el, key) => el.classList.toggle("is-active", key === p));
+        rows.forEach((el, key) => el.classList.toggle("is-active", key === p));
+        setReadout(p);
+    };
+
+    const showTip = (p, x, y) => {
+        tipEl.style.setProperty("--h", hueOf(p));
+        tipEl.innerHTML = `<b>pH ${p}.0</b><span>${zoneOf(p)}</span>`;
+        tipEl.style.left = `${x}px`;
+        tipEl.style.top = `${y}px`;
+        tipEl.classList.add("is-on");
+    };
+
+    const hideTip = () => tipEl.classList.remove("is-on");
+
+    const activate = (p, e, withTip) => {
+        setActive(p);
+        liquidEl.classList.add("is-hovering");
+        readoutEl.classList.add("is-live");
+        if (withTip && e && e.pointerType !== "touch") showTip(p, e.clientX, e.clientY);
+    };
+
+    const reset = () => {
+        setActive(7);
+        liquidEl.classList.remove("is-hovering");
+        readoutEl.classList.remove("is-live");
+        hideTip();
+    };
+
+    for (let p = MAX; p >= MIN; p--) {
+        const seg = document.createElement("div");
+        seg.className = "seg";
+        seg.style.setProperty("--h", hueOf(p));
+        seg.style.setProperty("--l", "52%");
+        seg.setAttribute("aria-label", `pH ${p} - ${zoneOf(p)}`);
+        liquidEl.appendChild(seg);
+        segments.set(p, seg);
+
+        const row = document.createElement("div");
+        row.className = "row";
+        row.style.setProperty("--h", hueOf(p));
+        row.innerHTML = `
+            <span class="tick"></span>
+            <span class="chip">
+                <b>${p}.0</b>
+                ${LABELS[p] ? `<span>${LABELS[p]}</span>` : ""}
+            </span>`;
+        labelsEl.appendChild(row);
+        rows.set(p, row);
+
+        [seg, row].forEach(el => {
+            el.addEventListener("pointerenter", e => activate(p, e, el === seg));
+            el.addEventListener("pointermove", e => activate(p, e, el === seg));
+            el.addEventListener("click", e => activate(p, e, el === seg));
+        });
+    }
+
+    scaleEl.addEventListener("pointerleave", reset);
+
+    /* the tube leans toward the pointer */
+    scaleEl.addEventListener("pointermove", e => {
+        if (reduceMotion.matches) return;
+        const r = scaleEl.getBoundingClientRect();
+        const nx = (e.clientX - r.left) / r.width - 0.5;
+        const ny = (e.clientY - r.top) / r.height - 0.5;
+
+        tubeWrap.style.animation = "none";
+        tubeWrap.style.transform =
+            `rotateX(${(3 - ny * 7).toFixed(2)}deg) ` +
+            `rotateY(${(-16 - nx * 12).toFixed(2)}deg) ` +
+            `rotateZ(-.6deg)`;
+    });
+
+    scaleEl.addEventListener("pointerleave", () => {
+        tubeWrap.style.animation = "";
+        tubeWrap.style.transform = "";
+    });
+
+    setReadout(7);
+</script>
 </body>
 </html>
